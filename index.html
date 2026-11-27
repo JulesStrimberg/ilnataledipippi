@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il tuo regalo di Natale</title>
+<meta name="description" content="Due pezzi alla volta: scegli quello che ti piace di più, fino al tuo regalo di Natale.">
+<meta property="og:title" content="Il tuo regalo di Natale">
+<meta property="og:description" content="Due pezzi alla volta: scegli quello che ti piace di più.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231F3D2F'/%3E%3Cpath d='M16 7l2.2 6.6H25l-5.5 4 2.1 6.6L16 20.1l-5.6 4.1 2.1-6.6-5.5-4h6.8z' fill='%23F6F3EE'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F6F3EE;
+    --stage: #ECE6DD;
+    --stage-hover: #E6DFD4;
+    --ink: #1D211E;
+    --muted: #6E716B;
+    --line: #DCD5CA;
+    --green: #1F3D2F;
+    --green-2: #2C5441;
+    --gold: #B49A6A;
+    --on-green: #F6F3EE;
+    --serif: "Instrument Serif", "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- Top bar ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px clamp(16px, 4vw, 48px);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 500; }
+  .brand svg { width: 14px; height: 14px; color: var(--green); }
+  .progress { display: flex; align-items: center; gap: 12px; opacity: 0; transition: opacity .4s; }
+  .progress.on { opacity: 1; }
+  .bar { width: clamp(70px, 16vw, 180px); height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--green); transition: width .6s cubic-bezier(.2,.7,.2,1); }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 48px; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .7s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.02; }
+  h1 em, h2 em { font-style: italic; color: var(--green); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 52px; padding: 0 28px;
+    background: var(--green); color: var(--on-green);
+    font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+    text-decoration: none; transition: background .25s, transform .25s;
+  }
+  .btn:hover { background: var(--green-2); }
+  .btn:active { transform: scale(.98); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .btn.ghost:hover { background: var(--ink); color: var(--bg); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* ---------- Intro ---------- */
+  .intro { padding-top: clamp(40px, 9vh, 96px); text-align: center; }
+  .intro h1 { font-size: clamp(46px, 9vw, 104px); margin: 18px auto 22px; max-width: 12ch; }
+  .intro p.lead { color: var(--muted); max-width: 44ch; margin: 0 auto 34px; font-size: 16px; }
+  .lineup {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px);
+    margin: clamp(40px, 7vh, 72px) auto 0; max-width: 940px;
+  }
+  .lineup figure { position: relative; background: var(--stage); aspect-ratio: 3 / 4; }
+  .lineup img { position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(40,32,20,.16)); }
+  .lineup figure:nth-child(odd) { transform: translateY(12px); }
+  .rules { display: flex; justify-content: center; gap: clamp(16px, 4vw, 48px); margin-top: 48px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  .rules span b { font-family: var(--serif); font-weight: 400; font-size: 22px; color: var(--ink); margin-right: 8px; }
+
+  /* ---------- Duel ---------- */
+  .duel-head { text-align: center; padding: clamp(28px, 5vh, 52px) 0 clamp(20px, 3.5vh, 36px); }
+  .duel-head h2 { font-size: clamp(34px, 5.6vw, 60px); margin-top: 10px; }
+  .arena { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: clamp(10px, 2.2vw, 28px); }
+  .vs {
+    align-self: center; font-family: var(--serif); font-style: italic; font-size: clamp(22px, 3vw, 34px);
+    color: var(--gold); width: clamp(30px, 5vw, 56px); text-align: center;
+  }
+  .card {
+    text-align: left; display: flex; flex-direction: column;
+    transition: opacity .45s, transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .card .stage {
+    position: relative; background: var(--stage); aspect-ratio: 4 / 5;
+    overflow: hidden; transition: background .3s;
+  }
+  .card .stage img {
+    position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain;
+    filter: drop-shadow(0 22px 22px rgba(40,32,20,.18));
+    transition: transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .card .tag {
+    position: absolute; top: 14px; left: 14px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  }
+  .card .meta { padding: 16px 2px 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.05; }
+  .card .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .card .pick {
+    flex: none; width: 46px; height: 46px; border: 1px solid var(--ink); display: grid; place-items: center;
+    transition: background .25s, color .25s, border-color .25s;
+  }
+  .card .pick svg { width: 18px; height: 18px; }
+  .card:hover .stage, .card:focus-visible .stage { background: var(--stage-hover); }
+  .card:hover .stage img, .card:focus-visible .stage img { transform: translateY(-8px) scale(1.02); }
+  .card:hover .pick, .card:focus-visible .pick { background: var(--green); border-color: var(--green); color: var(--on-green); }
+  .card:focus-visible { outline: 2px solid var(--green); outline-offset: 6px; }
+  .card.win .stage { background: var(--stage-hover); }
+  .card.win .stage img { transform: scale(1.06); }
+  .card.win .pick { background: var(--green); border-color: var(--green); color: var(--on-green); }
+  .card.lose { opacity: 0; transform: scale(.94); }
+  .arena.locked .card { pointer-events: none; }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; min-height: 20px; }
+  .hint kbd { font-family: var(--sans); font-size: 11px; border: 1px solid var(--line); padding: 1px 6px; margin: 0 2px; }
+
+  /* ---------- Final ---------- */
+  .final { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding-top: clamp(28px, 6vh, 64px); }
+  .final .stage {
+    position: relative; background: var(--stage); aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden;
+  }
+  .final .stage::before {
+    content: ""; position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,252,244,.95), rgba(255,252,244,0) 68%);
+    animation: glow 1.6s .2s ease-out both;
+  }
+  @keyframes glow { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  .final .stage img { position: absolute; inset: 11%; width: 78%; height: 78%; object-fit: contain; filter: drop-shadow(0 26px 26px rgba(40,32,20,.2)); animation: reveal 1.2s .15s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: none; } }
+  .final h1 { font-size: clamp(50px, 8vw, 96px); margin: 14px 0 10px; }
+  .final .sub { color: var(--muted); font-size: 15px; }
+  .final .note { margin: 28px 0 30px; padding-top: 24px; border-top: 1px solid var(--line); font-family: var(--serif); font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; }
+  .path { list-style: none; display: grid; gap: 10px; margin-bottom: 34px; }
+  .path li { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted); }
+  .path li img { width: 40px; height: 40px; object-fit: contain; background: var(--stage); padding: 5px; }
+  .path li b { color: var(--ink); font-weight: 500; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .reveal-in > * { animation: fadeUp .8s cubic-bezier(.2,.7,.2,1) both; }
+  .reveal-in > *:nth-child(2) { animation-delay: .35s; }
+  .reveal-in > *:nth-child(3) { animation-delay: .5s; }
+  .reveal-in > *:nth-child(4) { animation-delay: .65s; }
+  .reveal-in > *:nth-child(5) { animation-delay: .8s; }
+  .reveal-in > *:nth-child(6) { animation-delay: .95s; }
+
+  canvas#flakes { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+  footer { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .08em; padding: 8px 16px 28px; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 720px) {
+    .top { font-size: 11px; }
+    .lineup { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .arena { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .vs { display: none; }
+    .card .tag { top: 9px; left: 10px; font-size: 10px; }
+    .card .meta { flex: 1; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; padding-top: 12px; }
+    .card .sub { font-size: 12px; }
+    .card .pick { width: 100%; height: 42px; }
+    .final { grid-template-columns: 1fr; gap: 24px; }
+    .final .stage { aspect-ratio: 1 / 1; }
+    .actions .btn { flex: 1 1 100%; }
+    .hint .keys { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 7.4H22l-6 4.5 2.3 7.4L12 16.8l-6.3 4.5L8 13.9 2 9.4h7.4z"/></svg>
+    Natale 2026
+  </div>
+  <div class="progress" id="progress" aria-live="polite">
+    <span id="progressText">Sfida 1 di 4</span>
+    <span class="bar"><i id="progressBar"></i></span>
+  </div>
+</header>
+
+<main>
+  <!-- Intro -->
+  <section class="screen intro active" id="intro">
+    <p class="eyebrow">Una selezione Qeeboo, solo per te</p>
+    <h1>Il tuo regalo, <em>scelto da te.</em></h1>
+    <p class="lead">Cinque pezzi, due alla volta. Scegli quello che ti piace di più, finché ne resta uno solo. Quello sarà il tuo regalo di Natale.</p>
+    <button class="btn" id="start">
+      Inizia a scegliere
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    <div class="lineup" id="lineup"></div>
+    <div class="rules">
+      <span><b>5</b>pezzi</span>
+      <span><b>4</b>sfide</span>
+      <span><b>1</b>regalo</span>
+    </div>
+  </section>
+
+  <!-- Duel -->
+  <section class="screen" id="duel">
+    <div class="duel-head">
+      <p class="eyebrow" id="roundName">Primo turno</p>
+      <h2>Quale <em>preferisci?</em></h2>
+    </div>
+    <div class="arena" id="arena">
+      <button class="card" data-side="0"></button>
+      <div class="vs" aria-hidden="true">vs</div>
+      <button class="card" data-side="1"></button>
+    </div>
+    <p class="hint" id="hint"><span>Tocca il pezzo che ti piace di più</span><span class="keys"> · oppure usa <kbd>←</kbd> <kbd>→</kbd></span></p>
+  </section>
+
+  <!-- Final -->
+  <section class="screen" id="final">
+    <div class="final">
+      <div class="stage"><img id="winImg" alt=""></div>
+      <div class="reveal-in" id="winText">
+        <p class="eyebrow">Il tuo regalo di Natale è</p>
+        <h1 id="winName"></h1>
+        <p class="sub" id="winSub"></p>
+        <p class="note">Scelta fatta. Adesso non resta che aspettare il 25 dicembre.</p>
+        <ul class="path" id="path"></ul>
+        <div class="actions">
+          <a class="btn" id="share" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+            Invia la scelta
+          </a>
+          <button class="btn ghost" id="again">Rigioca</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Fatto con amore, per Natale</footer>
+<canvas id="flakes"></canvas>
+
+<script>
+  // ------- I prodotti -------
+  const PRODUCTS = [
+    { id: "teddy",   name: "Teddy Girl",          sub: "Lampada · Viola",            img: "img/teddy.webp" },
+    { id: "mirror",  name: "Ribbon Mirror",       sub: "Specchio · Bianco",          img: "img/mirror.webp" },
+    { id: "giraffe", name: "Giraffe in Love XS",  sub: "Lampada da terra · Grigio chiaro", img: "img/giraffe.webp" },
+    { id: "korall",  name: "Korall",              sub: "Vaso · Rosso",               img: "img/korall.webp" },
+    { id: "rabbit",  name: "Rabbit Chair Velvet", sub: "Seduta · Velluto verde",     img: "img/rabbit.webp" },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const cards = [...document.querySelectorAll(".card")];
+  const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  // Preload + intro lineup
+  PRODUCTS.forEach(p => { const i = new Image(); i.src = p.img; });
+  $("lineup").innerHTML = PRODUCTS.map(p => `<figure><img src="${p.img}" alt="${p.name}"></figure>`).join("");
+
+  let state;
+
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // Torneo a eliminazione: se i pezzi sono dispari, uno passa il turno
+  // (e nel turno dopo gioca per primo, così non riposa due volte di fila).
+  function buildRound(list) {
+    const pairs = [];
+    for (let i = 0; i + 1 < list.length; i += 2) pairs.push([list[i], list[i + 1]]);
+    const bye = list.length % 2 ? list[list.length - 1] : null;
+    return { pairs, bye, winners: [] };
+  }
+
+  function roundLabel(n) {
+    if (n === 2) return "Finale";
+    if (n <= 4) return "Semifinale";
+    return "Primo turno";
+  }
+
+  function start() {
+    state = { round: buildRound(shuffle(PRODUCTS)), size: PRODUCTS.length, match: 0, done: 0, total: PRODUCTS.length - 1, beaten: {} };
+    PRODUCTS.forEach(p => state.beaten[p.id] = []);
+    show("duel");
+    $("progress").classList.add("on");
+    renderMatch();
+  }
+
+  function show(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+    window.scrollTo({ top: 0 });
+  }
+
+  function cardHTML(p, side) {
+    return `<div class="stage"><span class="tag">${side === 0 ? "A" : "B"}</span><img src="${p.img}" alt=""></div>
+      <div class="meta"><div><h3>${p.name}</h3><p class="sub">${p.sub}</p></div><span class="pick" aria-hidden="true">${arrow}</span></div>`;
+  }
+
+  function renderMatch() {
+    const [a, b] = state.round.pairs[state.match];
+    $("roundName").textContent = roundLabel(state.size);
+    $("progressText").textContent = `Sfida ${state.done + 1} di ${state.total}`;
+    $("progressBar").style.width = `${(state.done / state.total) * 100}%`;
+    [a, b].forEach((p, i) => {
+      const c = cards[i];
+      c.className = "card";
+      c.innerHTML = cardHTML(p, i);
+      c.setAttribute("aria-label", `Scelgo ${p.name}, ${p.sub}`);
+      c.style.animation = "none"; c.offsetHeight; c.style.animation = "fadeUp .6s cubic-bezier(.2,.7,.2,1) both";
+      c.style.animationDelay = i ? ".08s" : "0s";
+    });
+    $("arena").classList.remove("locked");
+  }
+
+  function pick(side) {
+    if (!state || $("arena").classList.contains("locked") || !$("duel").classList.contains("active")) return;
+    $("arena").classList.add("locked");
+    const pair = state.round.pairs[state.match];
+    const win = pair[side], lose = pair[1 - side];
+    state.beaten[win.id].push(lose);
+    cards[side].classList.add("win");
+    cards[1 - side].classList.add("lose");
+    state.done++;
+    $("progressBar").style.width = `${(state.done / state.total) * 100}%`;
+    state.round.winners.push(win);
+
+    setTimeout(() => {
+      state.match++;
+      if (state.match < state.round.pairs.length) return renderMatch();
+      // Fine turno
+      const next = state.round.bye ? [state.round.bye, ...state.round.winners] : state.round.winners;
+      if (next.length === 1) return finish(next[0]);
+      state.round = buildRound(next);
+      state.size = next.length;
+      state.match = 0;
+      renderMatch();
+    }, 900);
+  }
+
+  function finish(p) {
+    $("progress").classList.remove("on");
+    $("winImg").src = p.img;
+    $("winImg").alt = p.name;
+    $("winName").textContent = p.name;
+    $("winSub").textContent = p.sub;
+    const beaten = state.beaten[p.id];
+    $("path").innerHTML = beaten.map((o, i) =>
+      `<li><img src="${o.img}" alt=""><span>${i === beaten.length - 1 ? "In finale ha battuto" : "Ha battuto"} <b>${o.name}</b></span></li>`).join("");
+    const msg = `Ho scelto il mio regalo di Natale: ${p.name} di Qeeboo 🎁`;
+    $("share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
+    $("share").onclick = (e) => {
+      if (navigator.share) { e.preventDefault(); navigator.share({ text: msg }).catch(() => {}); }
+    };
+    // riavvia le animazioni del testo
+    const t = $("winText"); t.classList.remove("reveal-in"); t.offsetHeight; t.classList.add("reveal-in");
+    show("final");
+    flakes();
+  }
+
+  cards.forEach((c, i) => c.addEventListener("click", () => pick(i)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") pick(0);
+    if (e.key === "ArrowRight") pick(1);
+  });
+  $("start").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+
+  // ------- Neve dorata, discreta -------
+  function flakes() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cv = $("flakes"), ctx = cv.getContext("2d");
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    ctx.scale(dpr, dpr);
+    const colors = ["#B49A6A", "#C9B48A", "#1F3D2F", "#DCCFB3"];
+    const ps = Array.from({ length: Math.round(Math.min(70, W / 14)) }, () => ({
+      x: Math.random() * W, y: -20 - Math.random() * H * .8, r: 1.2 + Math.random() * 2.6,
+      vy: .5 + Math.random() * 1.1, vx: -.3 + Math.random() * .6, w: Math.random() * 6.28, c: colors[Math.floor(Math.random() * colors.length)]
+    }));
+    const t0 = performance.now();
+    (function frame(t) {
+      const age = (t - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = Math.max(0, Math.min(1, 6 - age));
+      ps.forEach(p => {
+        p.y += p.vy; p.w += .02; p.x += p.vx + Math.sin(p.w) * .3;
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
+      });
+      if (age < 6) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+    })(t0);
+  }
+</script>
+</body>
+</html>
