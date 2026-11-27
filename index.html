@@ -218,7 +218,7 @@
   <section class="screen intro active" id="intro">
     <p class="eyebrow">Una selezione Qeeboo, solo per te</p>
     <h1>Il tuo regalo, <em>scelto da te.</em></h1>
-    <p class="lead">Sette pezzi, due alla volta. Scegli quello che ti piace di più, finché ne resta uno solo. E alla fine, una piccola sorpresa.</p>
+    <p class="lead">Ogni volta due pezzi: tieni quello che ti piace di più. L'ultimo che resta è il tuo regalo di Natale.</p>
     <button class="btn" id="start">
       Inizia a scegliere
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -282,7 +282,7 @@
     { id: "samu",     name: "Magic Samu",         sub: "Orologio da parete · Marco Oggian", img: "img/clock-samu.webp" },
   ];
   // Il bonus entra solo alla fine, contro il vincitore del torneo
-  const BONUS = { id: "tumbler", name: "Rabbit Tumbler", sub: "Qeeboo × Ichendorf · Bicchieri con coniglietto", img: "img/tumbler.webp", bonus: true };
+  const BONUS = { id: "tumbler", name: "Rabbit Tumbler", sub: "Qeeboo × Ichendorf · Bicchieri con coniglietto", img: "img/tumbler.svg", bonus: true };
 
   const $ = (id) => document.getElementById(id);
   const cards = [...document.querySelectorAll(".card")];

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 520">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".25" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".8" stop-color="#cfd8d6" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
+    </linearGradient>
+    <symbol id="rabbit" viewBox="0 0 100 140">
+      <path d="M30 58 C26 30 26 6 36 4 C46 2 46 30 44 56 Z"/>
+      <path d="M52 56 C52 28 56 4 66 6 C76 8 72 32 64 60 Z"/>
+      <path d="M50 52 C30 52 18 66 22 84 C12 92 8 108 14 122 C20 136 46 138 70 136 C90 134 96 118 92 102 C88 88 80 82 74 78 C78 62 68 52 50 52 Z"/>
+    </symbol>
+    <symbol id="glass" viewBox="0 0 180 300">
+      <path d="M6 4 H174 L160 292 Q159 296 154 296 H26 Q21 296 20 292 Z" fill="url(#g)" stroke="#b9c3c1" stroke-width="3"/>
+      <path d="M22 262 H158 L156 290 H24 Z" fill="#fff" fill-opacity=".45"/>
+      <path d="M26 20 L36 270" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+    </symbol>
+  </defs>
+  <g>
+    <use href="#rabbit" x="70" y="282" width="80" height="112" fill="#C7B3E0"/>
+    <use href="#glass" x="20" y="150" width="180" height="300"/>
+    <use href="#rabbit" x="410" y="282" width="80" height="112" fill="#8FB59A"/>
+    <use href="#glass" x="380" y="150" width="180" height="300"/>
+    <use href="#rabbit" x="250" y="220" width="96" height="134" fill="#EDA9B6"/>
+    <use href="#glass" x="200" y="60" width="200" height="330"/>
+  </g>
+</svg>
