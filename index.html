@@ -162,8 +162,9 @@
   .path li img { width: 40px; height: 40px; object-fit: contain; background: var(--stage); padding: 5px; border-radius: 10px; }
   .path li b { color: var(--ink); font-weight: 500; }
   .actions { display: flex; gap: 12px; flex-wrap: wrap; }
-  .other { margin-top: 18px; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; padding: 6px 0; transition: color .2s; }
-  .other:hover { color: var(--green); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; max-width: 460px; }
+  .actions .btn { padding: 0 16px; }
+  .actions #confirm { grid-column: 1 / -1; }
 
   /* ---------- Pippi ---------- */
   .pippi { text-align: center; padding-top: clamp(24px, 5vh, 56px); }
@@ -209,7 +210,8 @@
     .card .pick { width: 100%; height: 42px; }
     .final { grid-template-columns: 1fr; gap: 24px; }
     .final .stage { aspect-ratio: 1 / 1; width: 100%; }
-    .actions .btn { flex: 1 1 100%; }
+    .actions { max-width: none; gap: 10px; }
+    .actions .btn { padding: 0 10px; letter-spacing: .06em; font-size: 12.5px; white-space: nowrap; }
     .hint .keys { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -278,8 +280,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
           </button>
           <button class="btn ghost" id="again">Rigioca</button>
+          <button class="btn ghost" id="other">Not my cup of tea</button>
         </div>
-        <button class="other" id="other">Non mi convince nessuno <span aria-hidden="true">→</span></button>
       </div>
     </div>
   </section>
