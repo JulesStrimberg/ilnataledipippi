@@ -162,11 +162,13 @@
   .path li img { width: 40px; height: 40px; object-fit: contain; background: var(--stage); padding: 5px; border-radius: 10px; }
   .path li b { color: var(--ink); font-weight: 500; }
   .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .other { margin-top: 18px; color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; padding: 6px 0; transition: color .2s; }
+  .other:hover { color: var(--green); }
 
   /* ---------- Pippi ---------- */
   .pippi { text-align: center; padding-top: clamp(24px, 5vh, 56px); }
   .pippi img {
-    width: min(100%, 540px, calc((100svh - 400px) * 1.2)); margin: 0 auto;
+    height: min(calc(100svh - 380px), 560px); min-height: 240px; width: auto; max-width: 100%; object-fit: contain; margin: 0 auto;
     animation: pippiIn 1s cubic-bezier(.2,.7,.2,1) both, bob 3.2s 1s ease-in-out infinite;
   }
   @keyframes pippiIn { from { opacity: 0; transform: translateY(30px) rotate(-3deg); } to { opacity: 1; transform: none; } }
@@ -277,14 +279,15 @@
           </button>
           <button class="btn ghost" id="again">Rigioca</button>
         </div>
+        <button class="other" id="other">Non mi convince nessuno <span aria-hidden="true">→</span></button>
       </div>
     </div>
   </section>
 
   <!-- Dopo la conferma -->
   <section class="screen pippi" id="pippi">
-    <img src="img/pippi.webp" alt="Pippi Calzelunghe che balla con un aquilone e un secchiello">
-    <h1><em>Pippi sta preparando<br>il tuo regalo</em><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h1>
+    <img id="pippiImg" src="img/pippi.webp" alt="">
+    <h1><em id="pippiText">Pippi sta preparando<br>il tuo regalo</em><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h1>
     <p class="eyebrow" id="pippiGift"></p>
     <a class="share" id="share" target="_blank" rel="noopener">Invia la scelta su WhatsApp</a>
   </section>
@@ -315,7 +318,7 @@
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   // Preload + intro lineup
-  [...PRODUCTS.map(p => p.img), "img/pippi.webp"].forEach(src => { const i = new Image(); i.src = src; });
+  [...PRODUCTS.map(p => p.img), "img/pippi.webp", "img/pippi-albero.webp"].forEach(src => { const i = new Image(); i.src = src; });
 
   let state;
 
@@ -404,7 +407,6 @@
     const beaten = state.beaten[p.id];
     $("path").innerHTML = beaten.map((o, i) =>
       `<li><img src="${o.img}" alt=""><span>${i === beaten.length - 1 ? "In finale ha battuto" : "Ha battuto"} <b>${o.name}</b></span></li>`).join("");
-    $("pippiGift").textContent = `Hai scelto: ${p.name}`;
     state.winner = p; state.notified = false;
     const msg = `Ho scelto il mio regalo di Natale: ${p.name} di Qeeboo 🎁`;
     $("share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
@@ -417,29 +419,43 @@
     flakes();
   }
 
-  function confirmChoice() {
+  const ENDINGS = {
+    confirm: { img: "img/pippi.webp", alt: "Pippi Calzelunghe che balla con un aquilone e un secchiello",
+               text: "Pippi sta preparando<br>il tuo regalo", sub: (w) => `Hai scelto: ${w.name}` },
+    other:   { img: "img/pippi-albero.webp", alt: "Pippi Calzelunghe appesa a testa in giù a un albero di pere",
+               text: "Pippi sta pensando<br>a un altro regalo", sub: () => "Nessun problema: ci pensa lei" },
+  };
+
+  function end(kind) {
+    const e = ENDINGS[kind];
+    $("pippiImg").src = e.img; $("pippiImg").alt = e.alt;
+    $("pippiText").innerHTML = e.text;
+    $("pippiGift").textContent = e.sub(state.winner);
+    $("share").style.display = kind === "confirm" ? "" : "none";
     show("pippi");
-    flakes();
-    notify();
+    if (kind === "confirm") flakes();
+    notify(kind);
   }
 
-  function notify() {
+  function notify(kind) {
     if (!WEB3FORMS_KEY || !state || !state.winner || state.notified) return;
     state.notified = true;
     const w = state.winner;
     const path = state.beaten[w.id].map(o => o.name).join(", ");
     const when = new Date().toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" });
+    const fields = kind === "confirm"
+      ? { subject: `🎁 Regalo scelto: ${w.name}`, "Regalo scelto": `${w.name} (${w.sub})`, "Ha battuto": path }
+      : { subject: "🤔 Nessun regalo la convince", "Risposta": "Nessuno dei pezzi la convince: vuole un altro regalo.",
+          "Ultimo pezzo rimasto": `${w.name} (${w.sub})` };
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
         access_key: WEB3FORMS_KEY,
-        subject: `🎁 Regalo scelto: ${w.name}`,
         from_name: "Il tuo regalo di Natale",
-        "Regalo scelto": `${w.name} (${w.sub})`,
-        "Ha battuto": path,
-        "Confermato il": when,
+        ...fields,
+        "Data": when,
       }),
     }).catch(() => {});
   }
@@ -451,7 +467,8 @@
   });
   $("start").addEventListener("click", start);
   $("again").addEventListener("click", start);
-  $("confirm").addEventListener("click", confirmChoice);
+  $("confirm").addEventListener("click", () => end("confirm"));
+  $("other").addEventListener("click", () => end("other"));
 
   // ------- Neve dorata, discreta -------
   function flakes() {
