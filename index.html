@@ -81,8 +81,8 @@
   .intro h1 { font-size: clamp(46px, 9vw, 104px); margin: 18px auto 22px; max-width: 12ch; }
   .intro p.lead { color: var(--muted); max-width: 44ch; margin: 0 auto 34px; font-size: 16px; }
   .lineup {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px);
-    margin: clamp(40px, 7vh, 72px) auto 0; max-width: 1040px;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px);
+    margin: clamp(40px, 7vh, 72px) auto 0; max-width: 1120px;
   }
   .lineup figure { position: relative; background: var(--stage); aspect-ratio: 3 / 4; }
   .lineup img { position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(40,32,20,.16)); }
@@ -170,7 +170,7 @@
   /* ---------- Mobile ---------- */
   @media (max-width: 720px) {
     .top { font-size: 11px; }
-    .lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .lineup { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .arena { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .vs { display: none; }
     .card .tag { top: 9px; left: 10px; font-size: 10px; }
@@ -195,7 +195,7 @@
     Natale 2026
   </div>
   <div class="progress" id="progress" aria-live="polite">
-    <span id="progressText">Sfida 1 di 6</span>
+    <span id="progressText">Sfida 1 di 7</span>
     <span class="bar"><i id="progressBar"></i></span>
   </div>
 </header>
@@ -205,15 +205,15 @@
   <section class="screen intro active" id="intro">
     <p class="eyebrow">Una selezione Qeeboo, solo per te</p>
     <h1>Il tuo regalo, <em>scelto da te.</em></h1>
-    <p class="lead">Sei pezzi, due alla volta. Scegli quello che ti piace di più, finché ne resta uno solo. E alla fine, una piccola sorpresa.</p>
+    <p class="lead">Sette pezzi, due alla volta. Scegli quello che ti piace di più, finché ne resta uno solo. E alla fine, una piccola sorpresa.</p>
     <button class="btn" id="start">
       Inizia a scegliere
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
     <div class="lineup" id="lineup"></div>
     <div class="rules">
-      <span><b>6</b>pezzi</span>
-      <span><b>5</b>sfide</span>
+      <span><b>7</b>pezzi</span>
+      <span><b>6</b>sfide</span>
       <span><b>+1</b>bonus</span>
       <span><b>1</b>regalo</span>
     </div>
@@ -266,7 +266,8 @@
     { id: "giraffe", name: "Giraffe in Love XS",  sub: "Lampada da terra · Grigio chiaro", img: "img/giraffe.webp" },
     { id: "korall",  name: "Korall",              sub: "Vaso · Rosso",               img: "img/korall.webp" },
     { id: "rabbit",  name: "Rabbit Chair Velvet", sub: "Seduta · Velluto verde",     img: "img/rabbit.webp" },
-    { id: "clock",   name: "Orologio Marco Oggian", sub: "Orologio da parete · 4 soggetti", img: "img/clock.webp" },
+    { id: "blackcat", name: "Black Cat",          sub: "Orologio da parete · Marco Oggian", img: "img/clock-blackcat.webp" },
+    { id: "samu",     name: "Magic Samu",         sub: "Orologio da parete · Marco Oggian", img: "img/clock-samu.webp" },
   ];
   // Il bonus entra solo alla fine, contro il vincitore del torneo
   const BONUS = { id: "tumbler", name: "Rabbit Tumbler", sub: "Qeeboo × Ichendorf · Bicchieri con coniglietto", img: "img/tumbler.webp", bonus: true };
