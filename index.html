@@ -305,6 +305,11 @@
     { id: "samu",     name: "Magic Samu",         sub: "Orologio da parete · Marco Oggian", img: "img/clock-samu.webp" },
   ];
 
+  // ------- Notifica via email alla conferma -------
+  // Chiave pubblica Web3Forms (web3forms.com): l'email arriva all'indirizzo
+  // usato per crearla. Finché è vuota, nessuna email viene inviata.
+  const WEB3FORMS_KEY = "";
+
   const $ = (id) => document.getElementById(id);
   const cards = [...document.querySelectorAll(".card")];
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -400,6 +405,7 @@
     $("path").innerHTML = beaten.map((o, i) =>
       `<li><img src="${o.img}" alt=""><span>${i === beaten.length - 1 ? "In finale ha battuto" : "Ha battuto"} <b>${o.name}</b></span></li>`).join("");
     $("pippiGift").textContent = `Hai scelto: ${p.name}`;
+    state.winner = p; state.notified = false;
     const msg = `Ho scelto il mio regalo di Natale: ${p.name} di Qeeboo 🎁`;
     $("share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     $("share").onclick = (e) => {
@@ -414,6 +420,28 @@
   function confirmChoice() {
     show("pippi");
     flakes();
+    notify();
+  }
+
+  function notify() {
+    if (!WEB3FORMS_KEY || !state || !state.winner || state.notified) return;
+    state.notified = true;
+    const w = state.winner;
+    const path = state.beaten[w.id].map(o => o.name).join(", ");
+    const when = new Date().toLocaleString("it-IT", { dateStyle: "long", timeStyle: "short" });
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: `🎁 Regalo scelto: ${w.name}`,
+        from_name: "Il tuo regalo di Natale",
+        "Regalo scelto": `${w.name} (${w.sub})`,
+        "Ha battuto": path,
+        "Confermato il": when,
+      }),
+    }).catch(() => {});
   }
 
   cards.forEach((c, i) => c.addEventListener("click", () => pick(i)));
