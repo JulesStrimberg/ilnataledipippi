@@ -81,8 +81,8 @@
   .intro h1 { font-size: clamp(46px, 9vw, 104px); margin: 18px auto 22px; max-width: 12ch; }
   .intro p.lead { color: var(--muted); max-width: 44ch; margin: 0 auto 34px; font-size: 16px; }
   .lineup {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px);
-    margin: clamp(40px, 7vh, 72px) auto 0; max-width: 940px;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 16px);
+    margin: clamp(40px, 7vh, 72px) auto 0; max-width: 1040px;
   }
   .lineup figure { position: relative; background: var(--stage); aspect-ratio: 3 / 4; }
   .lineup img { position: absolute; inset: 14%; width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(40,32,20,.16)); }
@@ -114,6 +114,7 @@
   .card .tag {
     position: absolute; top: 14px; left: 14px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
   }
+  .card .tag.bonus { color: var(--on-green); background: var(--green); padding: 4px 8px; }
   .card .meta { padding: 16px 2px 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
   .card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2.8vw, 32px); line-height: 1.05; }
   .card .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
@@ -169,7 +170,7 @@
   /* ---------- Mobile ---------- */
   @media (max-width: 720px) {
     .top { font-size: 11px; }
-    .lineup { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .arena { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
     .vs { display: none; }
     .card .tag { top: 9px; left: 10px; font-size: 10px; }
@@ -194,7 +195,7 @@
     Natale 2026
   </div>
   <div class="progress" id="progress" aria-live="polite">
-    <span id="progressText">Sfida 1 di 4</span>
+    <span id="progressText">Sfida 1 di 6</span>
     <span class="bar"><i id="progressBar"></i></span>
   </div>
 </header>
@@ -204,15 +205,16 @@
   <section class="screen intro active" id="intro">
     <p class="eyebrow">Una selezione Qeeboo, solo per te</p>
     <h1>Il tuo regalo, <em>scelto da te.</em></h1>
-    <p class="lead">Cinque pezzi, due alla volta. Scegli quello che ti piace di più, finché ne resta uno solo. Quello sarà il tuo regalo di Natale.</p>
+    <p class="lead">Sei pezzi, due alla volta. Scegli quello che ti piace di più, finché ne resta uno solo. E alla fine, una piccola sorpresa.</p>
     <button class="btn" id="start">
       Inizia a scegliere
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </button>
     <div class="lineup" id="lineup"></div>
     <div class="rules">
-      <span><b>5</b>pezzi</span>
-      <span><b>4</b>sfide</span>
+      <span><b>6</b>pezzi</span>
+      <span><b>5</b>sfide</span>
+      <span><b>+1</b>bonus</span>
       <span><b>1</b>regalo</span>
     </div>
   </section>
@@ -221,7 +223,7 @@
   <section class="screen" id="duel">
     <div class="duel-head">
       <p class="eyebrow" id="roundName">Primo turno</p>
-      <h2>Quale <em>preferisci?</em></h2>
+      <h2 id="duelTitle">Quale <em>preferisci?</em></h2>
     </div>
     <div class="arena" id="arena">
       <button class="card" data-side="0"></button>
@@ -264,14 +266,17 @@
     { id: "giraffe", name: "Giraffe in Love XS",  sub: "Lampada da terra · Grigio chiaro", img: "img/giraffe.webp" },
     { id: "korall",  name: "Korall",              sub: "Vaso · Rosso",               img: "img/korall.webp" },
     { id: "rabbit",  name: "Rabbit Chair Velvet", sub: "Seduta · Velluto verde",     img: "img/rabbit.webp" },
+    { id: "clock",   name: "Orologio Marco Oggian", sub: "Orologio da parete · 4 soggetti", img: "img/clock.webp" },
   ];
+  // Il bonus entra solo alla fine, contro il vincitore del torneo
+  const BONUS = { id: "tumbler", name: "Rabbit Tumbler", sub: "Qeeboo × Ichendorf · Bicchieri con coniglietto", img: "img/tumbler.webp", bonus: true };
 
   const $ = (id) => document.getElementById(id);
   const cards = [...document.querySelectorAll(".card")];
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   // Preload + intro lineup
-  PRODUCTS.forEach(p => { const i = new Image(); i.src = p.img; });
+  [...PRODUCTS, BONUS].forEach(p => { const i = new Image(); i.src = p.img; });
   $("lineup").innerHTML = PRODUCTS.map(p => `<figure><img src="${p.img}" alt="${p.name}"></figure>`).join("");
 
   let state;
@@ -288,14 +293,16 @@
   }
 
   function roundLabel(n) {
+    if (state.bonus) return "Round bonus";
     if (n === 2) return "Finale";
     if (n <= 4) return "Semifinale";
     return "Primo turno";
   }
 
   function start() {
-    state = { round: buildRound(shuffle(PRODUCTS)), size: PRODUCTS.length, match: 0, done: 0, total: PRODUCTS.length - 1, beaten: {} };
-    PRODUCTS.forEach(p => state.beaten[p.id] = []);
+    state = { round: buildRound(shuffle(PRODUCTS)), size: PRODUCTS.length, match: 0, done: 0, total: PRODUCTS.length, beaten: {}, bonus: false };
+    [...PRODUCTS, BONUS].forEach(p => state.beaten[p.id] = []);
+    $("duelTitle").innerHTML = 'Quale <em>preferisci?</em>';
     show("duel");
     $("progress").classList.add("on");
     renderMatch();
@@ -307,7 +314,7 @@
   }
 
   function cardHTML(p, side) {
-    return `<div class="stage"><span class="tag">${side === 0 ? "A" : "B"}</span><img src="${p.img}" alt=""></div>
+    return `<div class="stage"><span class="tag${p.bonus ? " bonus" : ""}">${p.bonus ? "Bonus · Novità" : side === 0 ? "A" : "B"}</span><img src="${p.img}" alt=""></div>
       <div class="meta"><div><h3>${p.name}</h3><p class="sub">${p.sub}</p></div><span class="pick" aria-hidden="true">${arrow}</span></div>`;
   }
 
@@ -344,12 +351,21 @@
       if (state.match < state.round.pairs.length) return renderMatch();
       // Fine turno
       const next = state.round.bye ? [state.round.bye, ...state.round.winners] : state.round.winners;
+      if (next.length === 1 && !state.bonus) return startBonus(next[0]);
       if (next.length === 1) return finish(next[0]);
       state.round = buildRound(next);
       state.size = next.length;
       state.match = 0;
       renderMatch();
     }, 900);
+  }
+
+  function startBonus(champ) {
+    state.bonus = true;
+    state.round = { pairs: [[champ, BONUS]], bye: null, winners: [] };
+    state.size = 2; state.match = 0;
+    $("duelTitle").innerHTML = 'Ultima sfida: <em>una sorpresa.</em>';
+    renderMatch();
   }
 
   function finish(p) {
@@ -359,8 +375,10 @@
     $("winName").textContent = p.name;
     $("winSub").textContent = p.sub;
     const beaten = state.beaten[p.id];
+    const lastReal = beaten.map(o => !o.bonus).lastIndexOf(true);
+    const label = (o, i) => o.bonus || p.bonus ? "Nel round bonus ha battuto" : i === lastReal ? "In finale ha battuto" : "Ha battuto";
     $("path").innerHTML = beaten.map((o, i) =>
-      `<li><img src="${o.img}" alt=""><span>${i === beaten.length - 1 ? "In finale ha battuto" : "Ha battuto"} <b>${o.name}</b></span></li>`).join("");
+      `<li><img src="${o.img}" alt=""><span>${label(o, i)} <b>${o.name}</b></span></li>`).join("");
     const msg = `Ho scelto il mio regalo di Natale: ${p.name} di Qeeboo 🎁`;
     $("share").href = "https://wa.me/?text=" + encodeURIComponent(msg);
     $("share").onclick = (e) => {
